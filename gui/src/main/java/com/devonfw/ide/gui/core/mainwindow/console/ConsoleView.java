@@ -125,9 +125,7 @@ public class ConsoleView {
         textArea.layout();
 
         double height = textArea.getTotalHeightEstimate();
-
-        textArea.setPrefHeight(height);
-        setPrefHeight(height);
+        textArea.setPrefHeight(height+2);
         if (entry.level() != null) {
           this.textArea.setStyleClass(0, textArea.getLength(), toStyleClass(entry.level()));
 
