@@ -43,28 +43,28 @@
   -fx-font-size: 11;
 }
 
-.log-entry.error {
-  -fx-text-fill: #cc0000;
-  -fx-control-inner-background: #fff0e0;
+.error {
+  -fx-fill: #cc0000;
+  -rtfx-background-color: #fff0e0;
 }
 
-.log-entry.warning {
-  -fx-text-fill: #cc8800;
-  -fx-control-inner-background: #fff8e0;
+.warning {
+  -fx-fill: #cc8800;
+  -rtfx-background-color: #fff8e0;
 }
 
-.log-entry.info {
-  -fx-text-fill: #000000;
+.info {
+  -fx-fill: #000000;
 }
 
-.log-entry.debug {
-  -fx-text-fill: #666666;
+.debug {
+  -fx-fill: #666666;
 }
 
-.log-entry.trace {
-  -fx-text-fill: #888888;
+.trace {
+  -fx-fill: #888888;
 }
 
-.log-entry.plain {
-  -fx-text-fill: #333333;
+.plain {
+  -fx-fill: #333333;
 }

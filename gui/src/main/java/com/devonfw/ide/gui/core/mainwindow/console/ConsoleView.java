@@ -2,23 +2,17 @@ package com.devonfw.ide.gui.core.mainwindow.console;
 
 
 import java.text.MessageFormat;
-import java.util.Arrays;
-import java.util.List;
+import org.fxmisc.richtext.StyleClassedTextArea;
 import java.util.Locale;
 
 import javafx.collections.ListChangeListener.Change;
 import javafx.fxml.FXML;
-import javafx.geometry.Insets;
-import javafx.geometry.Orientation;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
-import javafx.scene.control.ContentDisplay;
+
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
-import javafx.scene.control.TextArea;
-import javafx.scene.layout.Region;
-import javafx.scene.text.Text;
 
 import com.devonfw.ide.gui.core.service.NlsService;
 import com.devonfw.tools.ide.log.IdeLogEntry;
@@ -100,26 +94,43 @@ public class ConsoleView {
   private static class LogEntryCell extends ListCell<IdeLogEntry> {
 
 
-    private static final List<String> LOG_LEVEL_STYLE_CLASSES =
-        Arrays.stream(IdeLogLevel.values()).map(LogEntryCell::toStyleClass).toList();
-    private final LogEntryTextArea textArea = new LogEntryTextArea();
+
+    private final StyleClassedTextArea textArea = new StyleClassedTextArea();
 
     private LogEntryCell() {
-      setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+      textArea.setEditable(false);
+      textArea.setWrapText(true);
+      textArea.getStyleClass().add("log-entry");
+      setPrefWidth(0);
     }
 
 
     @Override
     protected void updateItem(IdeLogEntry entry, boolean empty) {
-      this.textArea.getStyleClass().removeAll(LOG_LEVEL_STYLE_CLASSES);
       super.updateItem(entry, empty);
       if (empty || entry == null) {
         this.textArea.clear();
         setGraphic(null);
       } else {
-        this.textArea.setText(entry.displayValue());
+        this.textArea.clear();
+        textArea.getStyleClass().removeAll(
+            "error",
+            "warning",
+            "info",
+            "debug",
+            "trace"
+        );
+        this.textArea.appendText(entry.displayValue());
+        textArea.requestLayout();
+        textArea.layout();
+
+        double height = textArea.getTotalHeightEstimate();
+
+        textArea.setPrefHeight(height);
+        setPrefHeight(height);
         if (entry.level() != null) {
-          this.textArea.getStyleClass().add(toStyleClass(entry.level()));
+          this.textArea.setStyleClass(0, textArea.getLength(), toStyleClass(entry.level()));
+
         }
         setGraphic(this.textArea);
       }
@@ -131,51 +142,4 @@ public class ConsoleView {
     }
   }
 
-  private static class LogEntryTextArea extends TextArea {
-    private final Text textMeasure = new Text();
-    private LogEntryTextArea() {
-      setWrapText(true);
-      setEditable(false);
-      setFocusTraversable(false);
-      setMinHeight(USE_PREF_SIZE);
-      getStyleClass().add("log-entry");
-    }
-    @Override
-    public Orientation getContentBias() {
-
-      return Orientation.HORIZONTAL;
-    }
-    @Override
-    protected double computePrefHeight(double width){
-      Region scrollPane = (Region) lookup(".scroll-pane");
-      Region content = (Region) lookup(".content");
-      Text text = (Text) lookup(".text");
-      if ((scrollPane == null) || (content == null) || (text == null)) {
-        return super.computePrefHeight(width);
-      }
-      double wrappingWidth = 0; // without a given width the text is measured unwrapped
-      if (width >= 0) {
-        double horizontalInsets = snappedLeftInset() + snappedRightInset() + getHorizontalInsets(scrollPane) + getHorizontalInsets(content);
-        wrappingWidth = Math.max(width - horizontalInsets, 0);
-      }
-      this.textMeasure.setFont(text.getFont());
-      this.textMeasure.setBoundsType(text.getBoundsType());
-      this.textMeasure.setLineSpacing(text.getLineSpacing());
-      this.textMeasure.setText(getText());
-      this.textMeasure.setWrappingWidth(wrappingWidth);
-      double verticalInsets = snappedTopInset() + snappedBottomInset() + getVerticalInsets(scrollPane) + getVerticalInsets(content);
-      return snapSizeY(this.textMeasure.getLayoutBounds().getHeight() + verticalInsets);
-    }
-    private static double getHorizontalInsets(Region region) {
-
-      Insets insets = region.getInsets();
-      return region.snapSpaceX(insets.getLeft()) + region.snapSpaceX(insets.getRight());
-    }
-
-    private static double getVerticalInsets(Region region) {
-
-      Insets insets = region.getInsets();
-      return region.snapSpaceY(insets.getTop()) + region.snapSpaceY(insets.getBottom());
-    }
-  }
 }
