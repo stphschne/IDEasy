@@ -101,7 +101,7 @@ public class ConsoleView {
       textArea.setEditable(false);
       textArea.setWrapText(true);
       textArea.getStyleClass().add("log-entry");
-      setPrefWidth(0);
+
     }
 
 
@@ -121,11 +121,13 @@ public class ConsoleView {
             "trace"
         );
         this.textArea.appendText(entry.displayValue());
-        textArea.requestLayout();
-        textArea.layout();
+
 
         double height = textArea.getTotalHeightEstimate();
+        textArea.prefWidthProperty().bind(widthProperty());
         textArea.setPrefHeight(height+2);
+        textArea.requestLayout();
+        textArea.layout();
         if (entry.level() != null) {
           this.textArea.setStyleClass(0, textArea.getLength(), toStyleClass(entry.level()));
 
