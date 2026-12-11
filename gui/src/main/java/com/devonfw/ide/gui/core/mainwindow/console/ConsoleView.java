@@ -2,6 +2,12 @@ package com.devonfw.ide.gui.core.mainwindow.console;
 
 
 import java.text.MessageFormat;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+
+import javafx.scene.layout.VBox;
+
+import org.fxmisc.flowless.VirtualizedScrollPane;
 import org.fxmisc.richtext.StyleClassedTextArea;
 import java.util.Locale;
 
@@ -11,8 +17,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 
 import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
-import javafx.scene.control.ListView;
 
 import com.devonfw.ide.gui.core.service.NlsService;
 import com.devonfw.tools.ide.log.IdeLogEntry;
@@ -31,18 +35,16 @@ public class ConsoleView {
 
   @FXML
   private CheckBox autoScrollCheckBox;
-
+  @FXML
+  private VBox rootBox;
   @FXML
   private Label lineCountLabel;
-
   @FXML
-  private ListView<IdeLogEntry> consoleListView;
-
+  private StyleClassedTextArea consoleArea;
 
   /// @param viewModel console view model injection
   /// @param nlsService nlsService injection
   public ConsoleView(ConsoleViewModel viewModel, NlsService nlsService) {
-
     this.viewModel = viewModel;
     this.nlsService = nlsService;
   }
@@ -50,7 +52,8 @@ public class ConsoleView {
   @FXML
   private void initialize() {
 
-    setupListView();
+
+    setupConsole();
     setupEventHandlers();
 
     autoScrollCheckBox.selectedProperty().bindBidirectional(viewModel.autoScrollEnabledProperty());
@@ -61,11 +64,16 @@ public class ConsoleView {
   /**
    * Sets up the ListView with a custom cell factory for colored log levels.
    */
-  private void setupListView() {
+  private void setupConsole() {
 
-    consoleListView.setCellFactory(_ -> new LogEntryCell());
-    consoleListView.setItems(viewModel.logEntries());
-    viewModel.logEntries().addListener(this::handleScroll);
+    consoleArea.setEditable(false);
+    consoleArea.setWrapText(true);
+    consoleArea.getStyleClass().add("log-entry");
+    viewModel.logEntries().forEach(this::appendLog);
+
+    viewModel.logEntries().addListener(this::handleLogChange);
+    consoleArea.setPrefHeight(Region.USE_COMPUTED_SIZE);
+    consoleArea.setMinHeight(0);
   }
 
   /**
@@ -79,67 +87,40 @@ public class ConsoleView {
   /**
    * Scrolls to the end of the console.
    */
-  private void handleScroll(Change<? extends IdeLogEntry> change) {
 
-    if (viewModel.autoScrollEnabledProperty().get()) {
-      if (change.next() && change.wasAdded()) {
-        consoleListView.scrollTo(change.getTo() - 1);
-      }
-    }
+  private static String toStyleClass(IdeLogLevel level) {
+
+    return level.name().toLowerCase(Locale.ROOT);
   }
+  private void handleLogChange(Change<? extends IdeLogEntry> change) {
 
-  /**
-   * Custom ListCell for rendering log entries with colors based on log level.
-   */
-  private static class LogEntryCell extends ListCell<IdeLogEntry> {
+    while (change.next()) {
+      if (change.wasRemoved() && viewModel.logEntries().isEmpty()) {
+        consoleArea.clear();
+        return;
+      }
+      if (change.wasAdded()) {
 
-
-
-    private final StyleClassedTextArea textArea = new StyleClassedTextArea();
-
-    private LogEntryCell() {
-      textArea.setEditable(false);
-      textArea.setWrapText(true);
-      textArea.getStyleClass().add("log-entry");
-
-    }
-
-
-    @Override
-    protected void updateItem(IdeLogEntry entry, boolean empty) {
-      super.updateItem(entry, empty);
-      if (empty || entry == null) {
-        this.textArea.clear();
-        setGraphic(null);
-      } else {
-        this.textArea.clear();
-        textArea.getStyleClass().removeAll(
-            "error",
-            "warning",
-            "info",
-            "debug",
-            "trace"
-        );
-        this.textArea.appendText(entry.displayValue());
-
-
-        double height = textArea.getTotalHeightEstimate();
-        textArea.prefWidthProperty().bind(widthProperty());
-        textArea.setPrefHeight(height+2);
-        textArea.requestLayout();
-        textArea.layout();
-        if (entry.level() != null) {
-          this.textArea.setStyleClass(0, textArea.getLength(), toStyleClass(entry.level()));
-
+        for (IdeLogEntry entry : change.getAddedSubList()) {
+          appendLog(entry);
         }
-        setGraphic(this.textArea);
+
+        if (viewModel.autoScrollEnabledProperty().get()) {
+          consoleArea.moveTo(consoleArea.getLength());
+          consoleArea.requestFollowCaret();
+        }
       }
     }
+  }
+  public void appendLog(IdeLogEntry entry) {
+    int start = consoleArea.getLength();
 
-    private static String toStyleClass(IdeLogLevel level) {
+    consoleArea.appendText(entry.displayValue() + "\n");
 
-      return level.name().toLowerCase(Locale.ROOT);
+    int end = consoleArea.getLength();
+
+    if (entry.level() != null) {
+      consoleArea.setStyleClass(start, end, toStyleClass(entry.level()));
     }
   }
-
 }

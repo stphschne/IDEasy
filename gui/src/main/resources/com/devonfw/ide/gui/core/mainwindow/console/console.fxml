@@ -4,13 +4,14 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 <?import java.net.URL?>
+<?import org.fxmisc.richtext.StyleClassedTextArea?>
+<?import org.fxmisc.flowless.VirtualizedScrollPane?>
 <AnchorPane
   xmlns:fx="http://javafx.com/fxml"
   xmlns="http://javafx.com/javafx"
@@ -45,9 +46,8 @@
 
     <Separator/>
 
-    <ListView fx:id="consoleListView" VBox.vgrow="ALWAYS"
-      styleClass="console-list-view"/>
-
+  <StyleClassedTextArea fx:id="consoleArea"
+      styleClass="console-area"/>
     <HBox spacing="10" styleClass="status-hbox">
       <Region HBox.hgrow="ALWAYS"/>
       <Label fx:id="lineCountLabel" text="%console_line_count" styleClass="line-count-label"/>
