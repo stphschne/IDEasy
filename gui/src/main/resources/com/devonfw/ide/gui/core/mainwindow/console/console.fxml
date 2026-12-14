@@ -15,7 +15,7 @@
 <AnchorPane
   xmlns:fx="http://javafx.com/fxml"
   xmlns="http://javafx.com/javafx"
-  fx:id="consoleRoot"
+
   fx:controller="com.devonfw.ide.gui.core.mainwindow.console.ConsoleView"
   prefWidth="Infinity"
   styleClass="console-root"
@@ -26,7 +26,7 @@
 >
   <stylesheets><URL value="@../../../style/console.css"/></stylesheets>
 
-  <VBox fx:id="rootBox" spacing="5" minWidth="-Infinity" styleClass="vBox-style" AnchorPane.topAnchor="0"
+  <VBox  spacing="5" minWidth="-Infinity" styleClass="vBox-style" AnchorPane.topAnchor="0"
     AnchorPane.bottomAnchor="0"
     AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0">
     <padding>

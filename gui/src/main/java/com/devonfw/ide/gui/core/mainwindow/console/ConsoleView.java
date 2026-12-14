@@ -5,7 +5,7 @@ import java.text.MessageFormat;
 
 import javafx.scene.layout.Region;
 
-import javafx.scene.layout.VBox;
+
 
 
 import org.fxmisc.richtext.StyleClassedTextArea;
