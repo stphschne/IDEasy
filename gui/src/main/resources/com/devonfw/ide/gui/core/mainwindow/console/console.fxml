@@ -26,7 +26,7 @@
 >
   <stylesheets><URL value="@../../../style/console.css"/></stylesheets>
 
-  <VBox spacing="5" minWidth="-Infinity" styleClass="vBox-style" AnchorPane.topAnchor="0"
+  <VBox fx:id="rootBox" spacing="5" minWidth="-Infinity" styleClass="vBox-style" AnchorPane.topAnchor="0"
     AnchorPane.bottomAnchor="0"
     AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0">
     <padding>
@@ -46,8 +46,15 @@
 
     <Separator/>
 
-  <StyleClassedTextArea fx:id="consoleArea"
-      styleClass="console-area"/>
+    <VirtualizedScrollPane VBox.vgrow="ALWAYS"
+      minHeight="0">
+      <content>
+        <StyleClassedTextArea fx:id="consoleArea"
+          styleClass="console-area"
+          wrapText="true"
+          editable="false"/>
+      </content>
+    </VirtualizedScrollPane>
     <HBox spacing="10" styleClass="status-hbox">
       <Region HBox.hgrow="ALWAYS"/>
       <Label fx:id="lineCountLabel" text="%console_line_count" styleClass="line-count-label"/>

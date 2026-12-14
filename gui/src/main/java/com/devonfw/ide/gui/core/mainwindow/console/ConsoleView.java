@@ -2,12 +2,12 @@ package com.devonfw.ide.gui.core.mainwindow.console;
 
 
 import java.text.MessageFormat;
-import javafx.scene.layout.Priority;
+
 import javafx.scene.layout.Region;
 
 import javafx.scene.layout.VBox;
 
-import org.fxmisc.flowless.VirtualizedScrollPane;
+
 import org.fxmisc.richtext.StyleClassedTextArea;
 import java.util.Locale;
 
@@ -35,8 +35,7 @@ public class ConsoleView {
 
   @FXML
   private CheckBox autoScrollCheckBox;
-  @FXML
-  private VBox rootBox;
+
   @FXML
   private Label lineCountLabel;
   @FXML
